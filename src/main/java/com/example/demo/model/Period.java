@@ -29,6 +29,7 @@ public class Period {
 
     private int sittingSeconds;
     private int mobileSeconds;
+    private int teachingSeconds;
     private LocalDateTime entryTime;
     private LocalDateTime exitTime;
     private LocalDate date;
@@ -38,4 +39,10 @@ public class Period {
     private int totalDurationInClass;
 
 
+    @PrePersist
+    @PreUpdate
+    public void calculateTeachingSeconds(){
+        this.teachingSeconds = totalDurationInClass-(sittingSeconds+mobileSeconds);
+        if (this.teachingSeconds<0) this.teachingSeconds=0;
+    }
 }
