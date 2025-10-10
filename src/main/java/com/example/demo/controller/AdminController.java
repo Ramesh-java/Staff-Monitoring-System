@@ -32,21 +32,4 @@ public class AdminController {
         model.addAttribute("periods",periods);
         return "admin";
     }
-
-    @PostMapping("/insert")
-    @ResponseBody
-    public String insertPeriod(){
-        Staff staff = staffService.getStaffById(1L);
-        Period period = new Period();
-        period.setSittingSeconds(1800);
-        period.setMobileSeconds(1700);
-        period.setEntryTime(LocalDateTime.of(LocalDate.now(), java.time.LocalTime.of(10, 0)));
-        period.setExitTime(LocalDateTime.of(LocalDate.now(), java.time.LocalTime.of(11, 0)));
-        period.setDate(LocalDate.now());
-        period.setTime(LocalDateTime.now());
-        period.setTotalDurationInClass(3600);
-        period.setStaffId(staff);
-        periodService.savePeriod(period);
-        return "Period data's inserted successfully";
-    }
 }
