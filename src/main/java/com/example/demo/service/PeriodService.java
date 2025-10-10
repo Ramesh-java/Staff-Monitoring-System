@@ -26,9 +26,10 @@ public class PeriodService {
                 .time((LocalDateTime)data.get("time"))
                 .entryTime((LocalDateTime)data.get("entryTime"))
                 .exitTime((LocalDateTime)data.get("exitTime"))
-                .mobileSeconds((int)data.get("mobile_seconds"))
-                .sittingSeconds((int)data.get("sitting_seconds"))
-                .totalDurationInClass((int)data.get("total_duration_present"))
+                .mobileSeconds((int)((double)data.get("mobile_seconds")))
+                .teachingSeconds((int)((double)data.get("teaching_seconds")))
+                .sittingSeconds((int)((double)data.get("sitting_seconds")))
+                .totalDurationInClass((int)((double)data.get("total_duration_present")))
                 .staffId(staffService.getStaffById((Long)data.get("staff_id")))
                 .build();
         return repository.save(period);
