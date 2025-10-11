@@ -70,15 +70,25 @@
                 <tbody>
                 <tr th:each="period, iterStat : ${periods}">
                     <td th:text="${iterStat.count}"></td>
-                    <td th:text="${period.staffName}"></td>
+                    <td th:text="${period.staff_name}"></td>
                     <td th:text="${period.gender}"></td>
                     <td th:text="${period.entryTime}"></td>
                     <td th:text="${period.exitTime}"></td>
-                    <td th:text="${period.totalDurationMin}"></td>
-                    <td th:text="${period.sittingMin}"></td>
-                    <td th:text="${period.mobileMin}"></td>
-                    <td th:text="${period.teachingMin}"></td>
+                    <td th:text="${period.total_duration_present}"></td>
+                    <td th:text="${period.sitting_seconds}"></td>
+                    <td th:text="${period.mobile_seconds}"></td>
+                    <td th:text="${period.teaching_seconds}"></td>
                     <td th:text="${period.date}"></td>
+<!--                    private Long staff_id;-->
+<!--                    private String staff_name;-->
+<!--                    private int sitting_seconds;-->
+<!--                    private int mobile_seconds;-->
+<!--                    private int teaching_seconds;-->
+<!--                    private LocalTime entryTime;-->
+<!--                    private LocalTime exitTime;-->
+<!--                    private LocalDate date;-->
+<!--                    private LocalTime time;-->
+<!--                    private int total_duration_present;-->
                 </tr>
                 </tbody>
 

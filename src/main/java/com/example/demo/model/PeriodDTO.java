@@ -21,6 +21,7 @@ public class PeriodDTO {
     private LocalTime time;
     private int total_duration_present;
 
+    private char gender;
 
 }
 

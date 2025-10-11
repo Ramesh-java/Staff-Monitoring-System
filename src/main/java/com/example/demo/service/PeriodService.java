@@ -2,6 +2,8 @@ package com.example.demo.service;
 
 import com.example.demo.model.Period;
 import com.example.demo.model.PeriodDTO;
+import com.example.demo.model.Staff;
+import com.example.demo.model.Violation;
 import com.example.demo.repository.PeriodRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,9 +18,11 @@ public class PeriodService {
 
     private final PeriodRepository repository;
     private final StaffService staffService;
-    public PeriodService(PeriodRepository repository,StaffService staffService) {
+    private final ViolationService violationService;
+    public PeriodService(PeriodRepository repository,StaffService staffService,ViolationService violationService) {
         this.repository=repository;
         this.staffService=staffService;
+        this.violationService=violationService;
     }
 
     /*
@@ -44,7 +48,61 @@ public class PeriodService {
                 .time(periodDTO.getTime())
                 .totalDurationInClass(periodDTO.getTotal_duration_present())
                 .build();
-        return  repository.save(period);
+
+        repository.save(period);
+        //violation check
+        //each period =3min
+        // if the staff use mobile for more than 15% of total time , it counts as a violation
+        double mobileUsagePercentage= (double) periodDTO.getMobile_seconds() /periodDTO.getTotal_duration_present();
+        boolean isViolatedByMobile=mobileUsagePercentage>=0.25;
+        double seatedPositionPercentage=(double) periodDTO.getSitting_seconds() /periodDTO.getTotal_duration_present();
+        boolean isViolatedBySitting=seatedPositionPercentage>0.30;
+
+        double teachingDurationPercentage=(double) periodDTO.getTeaching_seconds()/periodDTO.getTotal_duration_present();
+        boolean isViolatedByTeaching=teachingDurationPercentage<0.30;
+        if (isViolatedByMobile){
+            Staff staff=staffService.getStaffById(periodDTO.getStaff_id());
+            staff.setViolationCount(staff.getViolationCount()+1);
+            staffService.save(staff);
+            Violation violation=Violation.builder()
+                    .staff(staffService.getStaffById(periodDTO.getStaff_id()))
+                    .reason("")
+                    .type("Mobile usage")
+                    .period(period)
+                    .timestamp(period.getTime())
+                    .date(period.getDate())
+                    .build();
+            violationService.save(violation);
+        }  if (isViolatedBySitting) {
+            Staff staff=staffService.getStaffById(periodDTO.getStaff_id());
+            staff.setViolationCount(staff.getViolationCount()+1);
+            staffService.save(staff);
+            Violation violation=Violation.builder()
+                    .staff(staffService.getStaffById(periodDTO.getStaff_id()))
+                    .reason("")
+                    .type("Seated for too long")
+                    .period(period)
+                    .timestamp(period.getTime())
+                    .date(period.getDate())
+                    .build();
+            violationService.save(violation);
+        }  if (isViolatedByTeaching) {
+            Staff staff=staffService.getStaffById(periodDTO.getStaff_id());
+            staff.setViolationCount(staff.getViolationCount()+1);
+            staffService.save(staff);
+            Violation violation=Violation.builder()
+                    .staff(staffService.getStaffById(periodDTO.getStaff_id()))
+                    .reason("")
+                    .type("No minimum interaction")
+                    .period(period)
+                    .timestamp(period.getTime())
+                    .date(period.getDate())
+                    .build();
+            violationService.save(violation);
+        }
+
+
+        return  (period);
     }
     
     public void savePeriod(Period period){
@@ -56,15 +114,16 @@ public class PeriodService {
 
         return periods.stream().map(period -> PeriodDTO.builder()
                 .staff_id(period.getStaff().getId())
-                .sitting_seconds(period.getSittingSeconds())
-                .mobile_seconds(period.getMobileSeconds())
+                .staff_name(period.getStaff().getName())
+                .gender(period.getStaff().getGender())
+                .sitting_seconds(period.getSittingSeconds()/60)
+                .mobile_seconds(period.getMobileSeconds()/60)
+                .teaching_seconds(period.getTeachingSeconds()/60)
                 .entryTime(period.getEntryTime())
                 .exitTime(period.getExitTime())
                 .date(period.getDate())
                 .time(period.getTime())
-                .total_duration_present(period.getTotalDurationInClass())
+                .total_duration_present(period.getTotalDurationInClass()/60)
                 .build()).toList();
     }
-
-
 }

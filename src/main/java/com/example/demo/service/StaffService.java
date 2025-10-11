@@ -18,5 +18,7 @@ public class StaffService {
     }
 
 
-
+    public void save(Staff staff) {
+        repository.save(staff);
+    }
 }
