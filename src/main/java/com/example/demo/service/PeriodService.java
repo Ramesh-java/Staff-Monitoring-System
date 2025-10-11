@@ -21,20 +21,32 @@ public class PeriodService {
         this.staffService=staffService;
     }
 
-    public Period save(Map<String,Object>data){
-        Period period= Period.builder()
-                .time((LocalDateTime)data.get("time"))
-                .entryTime((LocalDateTime)data.get("entryTime"))
-                .exitTime((LocalDateTime)data.get("exitTime"))
-                .mobileSeconds((int)((double)data.get("mobile_seconds")))
-                .teachingSeconds((int)((double)data.get("teaching_seconds")))
-                .sittingSeconds((int)((double)data.get("sitting_seconds")))
-                .totalDurationInClass((int)((double)data.get("total_duration_present")))
-                .staffId(staffService.getStaffById((Long)data.get("staff_id")))
-                .build();
-        return repository.save(period);
-    }
+    /*
+    private Long staff_id;
+    private int sitting_seconds;
+    private int mobile_seconds;
+    private int teaching_seconds;
+    private LocalTime entryTime;
+    private LocalTime exitTime;
+    private LocalDate date;
+    private LocalTime time;
+    private int total_duration_present;
+     */
 
+    public Period save(PeriodDTO periodDTO){
+        Period period=Period.builder()
+                .staff(staffService.getStaffById(periodDTO.getStaff_id()))
+                .sittingSeconds(periodDTO.getSitting_seconds())
+                .mobileSeconds(periodDTO.getMobile_seconds())
+                .entryTime(periodDTO.getEntryTime())
+                .exitTime(periodDTO.getExitTime())
+                .date(periodDTO.getDate())
+                .time(periodDTO.getTime())
+                .totalDurationInClass(periodDTO.getTotal_duration_present())
+                .build();
+        return  repository.save(period);
+    }
+    
     public void savePeriod(Period period){
         repository.save(period);
     }
@@ -42,19 +54,16 @@ public class PeriodService {
     public List<PeriodDTO> getPeriodDTOs() {
         List<Period> periods = repository.findAll();
 
-        return periods.stream().map(period -> {
-            PeriodDTO dto = new PeriodDTO();
-            dto.setStaffName(period.getStaffId().getName());
-            dto.setGender(period.getStaffId().getGender());
-            dto.setEntryTime(period.getEntryTime().toLocalTime().toString());
-            dto.setExitTime(period.getExitTime().toLocalTime().toString());
-            dto.setSittingMin((int) round(period.getSittingSeconds() / 60.0));
-            dto.setMobileMin((int) round(period.getMobileSeconds() / 60.0));
-            dto.setTeachingMin((int) round(period.getTeachingSeconds() / 60.0));
-            dto.setTotalDurationMin((int) round(period.getTotalDurationInClass() / 60.0));
-            dto.setDate(period.getDate());
-            return dto;
-        }).toList();
+        return periods.stream().map(period -> PeriodDTO.builder()
+                .staff_id(period.getStaff().getId())
+                .sitting_seconds(period.getSittingSeconds())
+                .mobile_seconds(period.getMobileSeconds())
+                .entryTime(period.getEntryTime())
+                .exitTime(period.getExitTime())
+                .date(period.getDate())
+                .time(period.getTime())
+                .total_duration_present(period.getTotalDurationInClass())
+                .build()).toList();
     }
 
 

@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Entity
 @Data
@@ -25,15 +26,15 @@ public class Period {
 
     @ManyToOne
     @JoinColumn(name = "staff_id")
-    private Staff staffId;
+    private Staff staff;
 
     private int sittingSeconds;
     private int mobileSeconds;
     private int teachingSeconds;
-    private LocalDateTime entryTime;
-    private LocalDateTime exitTime;
+    private LocalTime entryTime;
+    private LocalTime exitTime;
     private LocalDate date;
-    private LocalDateTime time;
+    private LocalTime time;
 
 
     private int totalDurationInClass;

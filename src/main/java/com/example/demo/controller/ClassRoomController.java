@@ -1,8 +1,11 @@
 package com.example.demo.controller;
 
 
+import com.example.demo.model.Period;
+import com.example.demo.model.PeriodDTO;
 import com.example.demo.service.PeriodService;
 import com.example.demo.service.StaffService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -19,10 +22,7 @@ public class ClassRoomController {
         this.periodService=periodService;
     }
     @PostMapping("/")
-    public void periodInfo(@RequestBody Map<String,Object> data){
-        periodService.save(data);
+    public ResponseEntity<?> periodInfo(@RequestBody PeriodDTO period) {
+        return ResponseEntity.ok(periodService.save(period));
     }
-
-
-   /// @GetMapping("/")
 }
