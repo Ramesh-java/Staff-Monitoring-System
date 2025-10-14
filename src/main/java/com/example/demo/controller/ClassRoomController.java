@@ -3,6 +3,7 @@ package com.example.demo.controller;
 
 import com.example.demo.service.PeriodService;
 import com.example.demo.service.StaffService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -19,8 +20,10 @@ public class ClassRoomController {
         this.periodService=periodService;
     }
     @PostMapping("/")
-    public void periodInfo(@RequestBody Map<String,Object> data){
+    public ResponseEntity<String> periodInfo(@RequestBody Map<String,Object> data){
         periodService.save(data);
+
+        return ResponseEntity.ok("Success");
     }
 
 

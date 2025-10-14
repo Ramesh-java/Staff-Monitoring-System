@@ -3,9 +3,12 @@ package com.example.demo.service;
 import com.example.demo.model.Period;
 import com.example.demo.model.PeriodDTO;
 import com.example.demo.repository.PeriodRepository;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -21,18 +24,25 @@ public class PeriodService {
         this.staffService=staffService;
     }
 
-    public Period save(Map<String,Object>data){
-        Period period= Period.builder()
-                .time((LocalDateTime)data.get("time"))
-                .entryTime((LocalDateTime)data.get("entryTime"))
-                .exitTime((LocalDateTime)data.get("exitTime"))
-                .mobileSeconds((int)data.get("mobile_seconds"))
-                .sittingSeconds((int)data.get("sitting_seconds"))
-                .totalDurationInClass((int)data.get("total_duration_present"))
-                .staffId(staffService.getStaffById((Long)data.get("staff_id")))
+    public Period save(Map<String, Object> data) {
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        Period period = Period.builder()
+                .time(LocalDateTime.parse((String) data.get("time"), dateTimeFormatter))
+                .entryTime(LocalDateTime.parse((String) data.get("entryTime"), dateTimeFormatter))
+                .exitTime(LocalDateTime.parse((String) data.get("exitTime"), dateTimeFormatter))
+                .mobileSeconds((int) data.get("mobileSeconds"))
+                .sittingSeconds((int) data.get("sittingSeconds"))
+                .teachingSeconds((int) data.get("teachingSeconds"))
+                .totalDurationInClass((int) data.get("totalDurationInClass"))
+                .date(LocalDate.parse((String) data.get("date"), dateFormatter))
+                .staffId(staffService.getStaffById(Long.valueOf(data.get("staffId").toString())))
                 .build();
+
         return repository.save(period);
     }
+
 
     public void savePeriod(Period period){
         repository.save(period);

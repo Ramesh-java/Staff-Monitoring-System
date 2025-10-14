@@ -1,6 +1,7 @@
 package com.example.demo.model;
 
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,19 +31,18 @@ public class Period {
     private int sittingSeconds;
     private int mobileSeconds;
     private int teachingSeconds;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime entryTime;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime exitTime;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDate date;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime time;
 
 
     private int totalDurationInClass;
 
 
-    @PrePersist
-    @PreUpdate
-    public void calculateTeachingSeconds(){
-        this.teachingSeconds = totalDurationInClass-(sittingSeconds+mobileSeconds);
-        if (this.teachingSeconds<0) this.teachingSeconds=0;
-    }
+
 }
